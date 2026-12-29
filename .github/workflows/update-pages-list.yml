@@ -1,0 +1,73 @@
+name: Update GitHub Pages Directory
+
+on:
+  schedule:
+    # Runs once a day at 03:30 UTC (09:00 IST)
+    - cron: '30 3 * * *'
+  workflow_dispatch: # Allows you to trigger it manually from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  build-list:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch Pages repositories and generate HTML
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: ${{ github.repository_owner }}
+        run: |
+          python3 -c '
+          import os, urllib.request, json
+
+          user = os.environ["USERNAME"]
+          url = f"https://github.com{user}/repos?per_page=100"
+          req = urllib.request.Request(url, headers={"Authorization": f"Bearer {os.environ[\"GH_TOKEN\"]}"})
+          
+          with urllib.request.urlopen(req) as resp:
+              repos = json.loads(resp.read().decode())
+
+          pages_repos = [
+              r for r in repos 
+              if r.get("has_pages") and r["name"].lower() != f"{user.lower()}.github.io"
+          ]
+          pages_repos.sort(key=lambda x: x["name"].lower())
+
+          items = "\n".join(
+              f"<li><a href=\"https://{user}.github.io/{r[\"name\"]}/\">{r[\"name\"]}</a> - {r.get(\"description\") or \"No description\"}</li>"
+              for r in pages_repos
+          )
+
+          html = f"""<!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>{user} - GitHub Pages Directory</title>
+            <style>
+              body {{ font-family: system-ui, sans-serif; max-width: 700px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; }}
+              li {{ margin-bottom: 0.5rem; }}
+            </style>
+          </head>
+          <body>
+            <h1>Active GitHub Pages</h1>
+            <ul>
+          {items}
+            </ul>
+          </body>
+          </html>"""
+
+          with open("list.html", "w") as f:
+              f.write(html)
+          '
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add list.html
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update GitHub Pages directory" && git push)
