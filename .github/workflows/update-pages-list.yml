@@ -1,73 +1,71 @@
-name: Update GitHub Pages Directory
+name: Update Pages List
 
 on:
   schedule:
-    - cron: '30 3 * * *'
+    - cron: '30 0 * * *'   # 06:00 IST
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
-  build-list:
+  update:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Fetch Pages repositories and generate HTML
+      - name: Generate list.html
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          USERNAME: ${{ github.repository_owner }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          python3 - << 'EOF'
-          import os, urllib.request, json
+          python3 - << 'PY'
+          import html, json, os, urllib.request
 
-          user = os.environ["USERNAME"]
-          token = os.environ["GH_TOKEN"]
-          url = f"https://github.com{user}/repos?per_page=100"
-          req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+          user = os.environ["GITHUB_REPOSITORY_OWNER"]
+          headers = {
+              "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+              "Accept": "application/vnd.github+json",
+          }
 
-          with urllib.request.urlopen(req) as resp:
-              repos = json.loads(resp.read().decode())
+          repos, page = [], 1
+          while True:
+              url = f"https://api.github.com/users/{user}/repos?per_page=100&page={page}"
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req) as res:
+                  batch = json.load(res)
+              if not batch:
+                  break
+              repos += batch
+              page += 1
 
-          pages_repos = [
-              r for r in repos
-              if r.get("has_pages") and r["name"].lower() != f"{user.lower()}.github.io"
-          ]
-          pages_repos.sort(key=lambda x: x["name"].lower())
-
-          items = "\n".join(
-              f'<li><a href="https://{user}.github.io/{r["name"]}/">{r["name"]}</a> - {r.get("description") or "No description"}</li>'
-              for r in pages_repos
-          )
-
-          html = f"""<!DOCTYPE html>
-          <html lang="en">
-          <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>{user} - GitHub Pages Directory</title>
-            <style>
-              body {{ font-family: system-ui, sans-serif; max-width: 700px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; }}
-              li {{ margin-bottom: 0.5rem; }}
-            </style>
-          </head>
-          <body>
-            <h1>Active GitHub Pages</h1>
-            <ul>
-          {items}
-            </ul>
-          </body>
-          </html>"""
+          items = []
+          for r in sorted(repos, key=lambda r: r["name"].lower()):
+              name = r["name"]
+              if not r["has_pages"] or r["archived"] or name.lower() == f"{user}.github.io".lower():
+                  continue
+              link = f"https://{user.lower()}.github.io/{name}/"
+              desc = html.escape(r["description"] or "")
+              items.append(f'<li><a href="{link}">{html.escape(name)}</a> {desc}</li>')
 
           with open("list.html", "w") as f:
-              f.write(html)
-          EOF
+              f.write('<!doctype html>\n<meta charset="utf-8">\n'
+                      '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+                      '<title>My Pages</title>\n<h1>My Pages</h1>\n<ul>\n'
+                      + "\n".join(items) + "\n</ul>\n")
+          PY
 
-      - name: Commit and push if changed
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add list.html
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update GitHub Pages directory" && git push)
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update list.html"
+            git push
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
