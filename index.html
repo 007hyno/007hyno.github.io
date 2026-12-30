@@ -3,60 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>Paras Rawat | Portfolio</title>
-    <link rel="stylesheet" href="./style.css">
-    <script src="./script.js"></script>
-    <link rel="icon" type="image/x-icon" href="./utils/profilePicture.jpeg">
+    <link rel="icon" type="image/webp" href="./utils/profilePicture.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
-    <link href="https://unpkg.com/tailwindcss@^1.0/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./style.css">
+    <script>
+      (function () {
+        var now = new Date();
+        var hour = now.getHours();
+        var theme = hour >= 6 && hour < 18 ? 'light' : 'dark';
+        try {
+          var saved = JSON.parse(localStorage.getItem('portfolio-theme-override') || 'null');
+          if (saved && (saved.theme === 'light' || saved.theme === 'dark') && saved.expiresAt > now.getTime()) {
+            theme = saved.theme;
+          }
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <script src="./script.js" defer></script>
 </head>
 <body>
-    <div class="parent ">
-        <section class="sec1">
-            <div class="profileMeta">
+    <a class="skip-link" href="#projects">Skip to projects</a>
 
-                <div class="profilePic">
-                    <img  src="./utils/profilePicture.jpeg" alt="profile">
-                </div>
-            
-                <div class="profileDesc">
-                                    <h1>Paras Rawat</h1>
-                                    <h2><span><img src="utils/web.png" alt=""></span> <span>Web Developer</span> </h2>
-                                    <h2><span><img src="utils/android.png" alt=""></span> <span>Android Developer</span></h2>
+    <div class="page-shell">
+        <header class="profile-panel">
+            <div class="profile-meta">
+                <div class="profile-pic">
+                    <img src="./utils/profilePicture.webp" alt="Paras Rawat" width="176" height="176" fetchpriority="high" decoding="async">
                 </div>
 
-            </div>
-            <div class="profileBio">    
-                <h2 class="highlight">13,500+ users at <a class="hightlightYellow" target="_blank" href="https://play.google.com/store/apps/details?id=com.paras.ssbprep"><u> Hanuman Chalisa Explained</u></a></h2>
-
-                <h2> Reach me out for collaboration projects.</h2>
-
-                <div class="socials">
-                        <a class="socialIcons" target="_blank" href="https://twitter.com/007hyno">
-                        <img  src="./utils/twitter.png" alt="profile">
-                        </a>
-
-                        <a class="socialIcons" target="_blank" href="https://www.linkedin.com/in/007hyno/">
-                            <img  src="./utils/linkedin.png" alt="profile">
-                        </a>
-
-                        <a class="socialIcons" target="_blank" href="https://github.com/007hyno">
-                        <img  src="./utils/github.png" alt="profile">
-                        </a>
-
+                <div class="profile-desc">
+                    <h1>Paras Rawat</h1>
+                    <ul class="role-list">
+                        <li>
+                            <img class="icon-invert-dark" src="./utils/web.webp" alt="" width="20" height="20" aria-hidden="true">
+                            <span>Web Developer</span>
+                        </li>
+                        <li>
+                            <img class="icon-invert-dark" src="./utils/android.webp" alt="" width="20" height="20" aria-hidden="true">
+                            <span>Android Developer</span>
+                        </li>
+                    </ul>
                 </div>
             </div>
-        </section>
-        <div class="divider"> </div>
-        <section class="sec2">
-        </section>
+
+            <div class="profile-bio">
+                <p class="bio-highlight">
+                    13,500+ users at
+                    <a
+                        class="accent-link"
+                        href="https://play.google.com/store/apps/details?id=com.paras.hanumanchalisa"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >Hanuman Chalisa Explained</a>
+                </p>
+
+                <p class="bio-copy">Reach me out for collaboration projects.</p>
+
+                <nav class="socials" aria-label="Social links">
+                    <a
+                        class="social-link"
+                        href="https://twitter.com/007hyno"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Twitter"
+                    >
+                        <img src="./utils/twitter.webp" alt="" width="22" height="22" aria-hidden="true">
+                    </a>
+
+                    <a
+                        class="social-link"
+                        href="https://www.linkedin.com/in/007hyno/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="LinkedIn"
+                    >
+                        <img src="./utils/linkedin.webp" alt="" width="22" height="22" aria-hidden="true">
+                    </a>
+
+                    <a
+                        class="social-link"
+                        href="https://github.com/007hyno"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="GitHub"
+                    >
+                        <img class="icon-invert-dark" src="./utils/github.webp" alt="" width="22" height="22" aria-hidden="true">
+                    </a>
+
+                    <button
+                        type="button"
+                        class="theme-toggle"
+                        aria-label="Switch color theme"
+                        title="Auto-switches at 6 AM / 6 PM (click to toggle)"
+                    >
+                        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+                        </svg>
+                        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                        </svg>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <hr class="divider" aria-hidden="true">
+
+        <main id="projects" class="projects-section">
+            <h2 class="sr-only">Projects</h2>
+            <div class="projects-grid"></div>
+            <noscript>
+                <p class="no-js-note">Enable JavaScript to view the project list, or visit <a class="accent-link" href="https://github.com/007hyno" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+            </noscript>
+        </main>
     </div>
-    <div class="footer container-fluid mt-5  bg-dark text-light text-center">
-            <spam> by <a target="_blank" href="https://www.linkedin.com/in/007hyno/">007hyno</a> inspired by <a target="_blank" href="https://marclou.com/">@Marc Lou</a>.</span>
-      </div>  
+
+    <footer class="site-footer">
+        <span>
+            by
+            <a class="footer-link" href="https://www.linkedin.com/in/007hyno/" target="_blank" rel="noopener noreferrer">007hyno</a>
+            inspired by
+            <a class="footer-link" href="https://marclou.com/" target="_blank" rel="noopener noreferrer">@Marc Lou</a>.
+        </span>
+    </footer>
 </body>
 </html>
